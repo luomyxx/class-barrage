@@ -1,0 +1,71 @@
+html
+  
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课堂弹幕大屏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: #000;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+        .barrage {
+            position: absolute;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 连接后端服务
+        const socket = io('http://localhost:3000');
+
+        // 监听新弹幕
+        socket.on('new-barrage', (text) => {
+            createBarrage(text);
+        });
+
+        function createBarrage(text) {
+            const barrage = document.createElement('div');
+            barrage.className = 'barrage';
+            barrage.innerText = text;
+
+            // 随机设置弹幕的垂直位置
+            const top = Math.random() * 80 + 10; // 10%-90%的高度范围
+            barrage.style.top = `${top}vh`;
+            barrage.style.right = '-100%'; // 初始位置在屏幕外右侧
+
+            document.body.appendChild(barrage);
+
+            // 弹幕滚动动画
+            const duration = 10 + Math.random() * 5; // 10-15秒滚完
+            barrage.style.transition = `right ${duration}s linear`;
+            // 触发动画
+            setTimeout(() => {
+                barrage.style.right = '120%';
+            }, 100);
+
+            // 弹幕滚出屏幕后删除元素，防止占内存
+            setTimeout(() => {
+                barrage.remove();
+            }, duration * 1000);
+        }
+    </script>
+    <!-- 引入socket.io的前端库 -->
+    <script src="https://cdn.jsdelivr.net/npm/socket.io@4.7.2/client-dist/socket.io.min.js"></script>
+</body>
+</html>
